@@ -1,0 +1,2 @@
+method,outcome,treatment,observations,treated_observations,control_observations,ate_estimate,ci_lower_95,ci_upper_95
+LinearDML,revenue,treated,11680,736,10944,591.0569463363696,331.61796866822806,850.4959240045112
