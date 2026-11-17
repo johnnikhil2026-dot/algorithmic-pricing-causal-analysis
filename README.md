@@ -111,3 +111,22 @@ algorithmic-pricing-causal-analysis/
 **John Nikhil**
 
 GitHub: [johnnikhil2026-dot](https://github.com/johnnikhil2026-dot)
+## Project Status
+
+**Status: Completed – Exploratory Analytics Prototype**
+
+The Algorithmic Pricing Causal Analysis project has successfully implemented:
+
+- Data generation, cleaning and preprocessing
+- Synthetic Control Analysis
+- Placebo Testing and Model Validation
+- Double Machine Learning (DML)
+- Interactive Streamlit Dashboard using Plotly
+- Power BI Dashboard
+- GitHub version control and documentation
+
+**Technologies:** Python, Pandas, DoWhy, EconML, Streamlit, Plotly, Power BI, Git.
+
+**Note:** This project uses simulated data. The analytical results are exploratory and should not be interpreted as verified real-world causal effects.
+
+Future improvements may include real-world business data, stronger causal identification and additional robustness testing.
