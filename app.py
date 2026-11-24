@@ -446,18 +446,17 @@ elif page == "Placebo Validation":
     effect_col = find_column(placebo, ["effect"])
     rmspe_col = find_column(placebo, ["rmspe"])
     rmse_col = find_column(placebo, ["rmse"])
-
     col1, col2 = st.columns(2)
 
     if rmse_col:
         col1.metric(
-            "Pre-treatment RMSE",
+            "Average Pre-treatment RMSE (8 Regions)",
             f"{placebo[rmse_col].mean():,.2f}"
         )
 
     if rmspe_col:
         col2.metric(
-            "Average RMSPE Ratio",
+            "Average RMSPE Ratio (8 Regions)",
             f"{placebo[rmspe_col].mean():,.2f}"
         )
 
@@ -508,6 +507,60 @@ elif page == "Placebo Validation":
         st.plotly_chart(fig_rmspe, width="stretch")
 
     st.markdown("---")
+
+    st.markdown("---")
+
+    st.subheader("Donor Sensitivity Analysis")
+
+    sensitivity_path = DATA_DIR / "sensitivity_analysis_results.csv"
+
+    if sensitivity_path.exists():
+
+        sensitivity = pd.read_csv(sensitivity_path)
+
+        st.caption(
+            "Evaluates how removing individual donor regions "
+            "changes the synthetic control estimate."
+        )
+
+        st.dataframe(
+            sensitivity,
+            width="stretch",
+            hide_index=True
+        )
+
+        fig_sensitivity = px.bar(
+            sensitivity,
+            x="scenario",
+            y="average_post_effect",
+            color="scenario",
+            title="Post-Treatment Effect Across Donor Scenarios"
+        )
+
+        fig_sensitivity.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="#0b1120",
+            plot_bgcolor="#111827",
+            showlegend=False,
+            height=450,
+            xaxis_title="Donor Scenario",
+            yaxis_title="Average Post-Treatment Effect"
+        )
+
+        st.plotly_chart(
+            fig_sensitivity,
+            width="stretch"
+        )
+
+        st.info(
+            "Interpretation: Removing Chennai substantially changes "
+            "the estimated effect, indicating donor sensitivity. "
+            "The result should be interpreted cautiously."
+        )
+
+    else:
+        st.warning("Sensitivity analysis results file not found.")
+
 
     st.subheader("Placebo Results Dataset")
 
@@ -593,6 +646,71 @@ elif page == "DML Analysis":
     st.plotly_chart(fig_ci, width="stretch")
 
     st.markdown("---")
+
+    
+    st.markdown("---")
+
+    st.subheader("DML Robustness Checks")
+
+    robustness_path = DATA_DIR / "dml_robustness_results.csv"
+
+    if robustness_path.exists():
+
+        robustness = pd.read_csv(robustness_path)
+
+        st.caption(
+            "Comparison of treatment-effect estimates under "
+            "different control-variable specifications."
+        )
+
+        st.dataframe(
+            robustness,
+            width="stretch",
+            hide_index=True
+        )
+
+        fig_robustness = px.bar(
+            robustness,
+            x="specification",
+            y="ate_estimate",
+            error_y=(
+                robustness["ci_upper_95"] -
+                robustness["ate_estimate"]
+            ),
+            error_y_minus=(
+                robustness["ate_estimate"] -
+                robustness["ci_lower_95"]
+            ),
+            title="ATE Across Model Specifications",
+            color="specification"
+        )
+
+        fig_robustness.update_layout(
+            template="plotly_dark",
+            paper_bgcolor="#0b1120",
+            plot_bgcolor="#111827",
+            height=400,
+            xaxis_title="Model Specification",
+            yaxis_title="Estimated Treatment Effect",
+            showlegend=False
+        )
+
+        st.plotly_chart(
+            fig_robustness,
+            width="stretch"
+        )
+
+        st.info(
+            "Interpretation: The estimated effect changes across "
+            "control specifications. This indicates sensitivity "
+            "to model specification and does not prove causality."
+        )
+
+    else:
+        st.warning(
+            "DML robustness results not found. "
+            "Run Src/run_dml_robustness.py first."
+        )
 
     st.subheader("Model Interpretation")
 
